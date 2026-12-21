@@ -163,7 +163,7 @@ Pushing a version tag builds the Linux packages on GitHub and attaches them to a
 release ([`.github/workflows/release-linux.yml`](.github/workflows/release-linux.yml)):
 
 ```bash
-npm version 1.1.0          # bumps package.json and tags v1.1.0
+npm version 1.2.0          # bumps package.json and tags v1.2.0
 git push --follow-tags
 ```
 
@@ -173,10 +173,14 @@ workflow artifact without creating a release.
 
 ### Installing on Linux
 
+Download the package for your machine from the
+[latest release](https://github.com/cimaz/markpad/releases/latest) — `.deb` and
+AppImage, each for x86-64 and ARM.
+
 **`.deb`** (Debian, Ubuntu, Mint…):
 
 ```bash
-sudo apt install ./markpad_1.0.0_amd64.deb
+sudo apt install ./markpad_1.1.0_amd64.deb
 ```
 
 Installs to `/opt/Markpad` with a desktop entry, hicolor icons and a `.md` file association.
@@ -184,8 +188,8 @@ Installs to `/opt/Markpad` with a desktop entry, hicolor icons and a `.md` file 
 **AppImage** (any distribution) — no install needed:
 
 ```bash
-chmod +x Markpad-1.0.0-x86_64.AppImage
-./Markpad-1.0.0-x86_64.AppImage
+chmod +x Markpad-1.1.0-x86_64.AppImage
+./Markpad-1.1.0-x86_64.AppImage
 ```
 
 AppImages need FUSE 2; on Ubuntu 22.04+ that's `sudo apt install libfuse2`
@@ -198,9 +202,10 @@ notarized**. It runs fine on both Apple Silicon and Intel, but macOS Gatekeeper
 quarantines anything downloaded from an unidentified developer, so you clear that flag
 **once**. Pick whichever you prefer:
 
-> **Note:** no GitHub release has been published yet, and the cask in
-> [`Casks/markpad.rb`](Casks/markpad.rb) still has placeholder checksums. Until the first
-> release is out, build the `.dmg` yourself with `npm run dist:mac`.
+> **Note:** the releases are built on GitHub Actions, which packages Linux only, so no
+> `.dmg` has been published yet and the cask in [`Casks/markpad.rb`](Casks/markpad.rb)
+> still has placeholder checksums — `brew install` will fail on them. Until a macOS build
+> is uploaded, build the `.dmg` yourself with `npm run dist:mac`.
 
 **Homebrew (recommended)** — the `--no-quarantine` flag skips the Gatekeeper prompt entirely:
 
