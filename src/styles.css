@@ -332,6 +332,34 @@ button { font-family: inherit; }
 .dirty-dot { color: var(--accent); font-size: 18px; line-height: 1; }
 .dirty-dot[hidden] { display: none; }
 
+/* Update notice — hidden unless the launch check found a newer release */
+.update-notice { display: inline-flex; align-items: center; gap: 2px; }
+.update-notice[hidden] { display: none; }
+.update-link {
+  height: 20px;
+  padding: 0 8px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.update-link:hover { background: var(--accent); color: var(--accent-contrast); }
+.update-dismiss {
+  width: 18px;
+  height: 18px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+}
+.update-dismiss:hover { color: var(--text); background: var(--bg-sunken); }
+
 /* Workspace */
 #workspace {
   flex: 1 1 0;

@@ -106,6 +106,13 @@
         <span id="file-label">untitled.md</span>
         <span id="dirty-dot" class="dirty-dot" hidden title="Unsaved changes">&bull;</span>
         <div class="tb-spacer"></div>
+        <!-- Only on screen when the startup check found a newer release -->
+        <span id="update-notice" class="update-notice" hidden>
+          <button id="btn-update" class="update-link"
+                  title="Open the release page on GitHub"></button>
+          <button id="btn-update-dismiss" class="update-dismiss"
+                  title="Dismiss">&times;</button>
+        </span>
         <span id="cursor-info" class="muted">Ln 1, Col 1</span>
         <span id="word-count" class="muted">0 words</span>
         <button id="btn-save" class="text-btn" title="Save (Cmd/Ctrl+S)">Save</button>

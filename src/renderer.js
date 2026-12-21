@@ -33,7 +33,10 @@ const el = {
   graphEmpty: $('#graph-empty'),
   btnGraphRefresh: $('#btn-graph-refresh'),
   btnGraphFit: $('#btn-graph-fit'),
-  btnGraphLocate: $('#btn-graph-locate')
+  btnGraphLocate: $('#btn-graph-locate'),
+  updateNotice: $('#update-notice'),
+  btnUpdate: $('#btn-update'),
+  btnUpdateDismiss: $('#btn-update-dismiss')
 };
 
 const state = {
@@ -539,6 +542,19 @@ window.api.onMenu((action) => {
     case 'fmt-link': runCommand('link'); break;
   }
 });
+
+/* --------------------------------------------------------- update notice --
+   The main process does the asking, once per launch; this only shows what it
+   found. Dismissing hides it for the rest of the session — the check does not
+   run again, so it cannot come back on its own. */
+window.api.onUpdateAvailable(({ version, url }) => {
+  if (!version || !url) return;
+  el.btnUpdate.textContent = `Markpad ${version} available`;
+  el.btnUpdate.onclick = () => window.open(url, '_blank', 'noopener');
+  el.updateNotice.hidden = false;
+});
+
+el.btnUpdateDismiss.addEventListener('click', () => { el.updateNotice.hidden = true; });
 
 window.api.onOpenPath(async (filePath) => {
   pendingExternalOpen = filePath;

@@ -1,8 +1,9 @@
 'use strict';
 
-const { app, BrowserWindow, ipcMain, dialog, Menu, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, Menu, shell, net } = require('electron');
 const path = require('path');
 const fs = require('fs/promises');
+const pkg = require('./package.json');
 
 /** @type {BrowserWindow | null} */
 let mainWindow = null;
@@ -57,6 +58,9 @@ function createWindow() {
     const target = pendingOpenPath || fileFromArgv(process.argv);
     pendingOpenPath = null;
     if (target) mainWindow.webContents.send('open-path', path.resolve(target));
+
+    // Once per launch, and late enough not to compete with the first paint.
+    setTimeout(checkForUpdate, 2000);
   });
 
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
@@ -383,6 +387,137 @@ ipcMain.handle('graph:build', async (_e, rootDir) => {
 });
 
 /* -------------------------------------------------------------- lifecycle */
+
+/* ------------------------------------------------------- update check ---- */
+
+/* Asks GitHub once per launch whether there is a newer release, and tells the
+ * renderer, which offers a link. Nothing is downloaded or installed here: the
+ * app only points at the release page.
+ *
+ * Every failure is silent — offline, behind a proxy, rate-limited, or a repo
+ * with no releases yet all end the same way, with the app simply not
+ * mentioning updates. An editor that nags about its update server is worse
+ * than one that quietly stays on the version you already have.
+ *
+ * Set MARKPAD_NO_UPDATE_CHECK=1 to switch it off entirely.
+ */
+
+const UPDATE_TIMEOUT = 8000;      // ms before the request is given up on
+const UPDATE_MAX_BYTES = 512 * 1024;
+
+let updateChecked = false;        // one check per run, however often this is called
+
+/** `owner/repo` from package.json, so a fork checks its own releases. */
+function repoSlug() {
+  const url = (pkg.repository && pkg.repository.url) || '';
+  const m = /github\.com[/:]([^/]+\/[^/.]+)/.exec(url);
+  return m ? m[1] : null;
+}
+
+/** `v1.2.3-rc.1` -> { nums: [1,2,3], pre: ['rc','1'] }, or null if unparseable. */
+function parseVersion(v) {
+  const m = /^v?(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$/.exec(String(v).trim());
+  if (!m) return null;
+  return { nums: [Number(m[1]), Number(m[2]), Number(m[3])], pre: m[4] ? m[4].split('.') : [] };
+}
+
+/** Semver order: -1 if a < b, 0 if equal or unreadable, 1 if a > b.
+ *  Unreadable compares equal, which reads as "do not offer an update". */
+function compareVersions(a, b) {
+  const x = parseVersion(a), y = parseVersion(b);
+  if (!x || !y) return 0;
+  for (let i = 0; i < 3; i++) {
+    if (x.nums[i] !== y.nums[i]) return x.nums[i] < y.nums[i] ? -1 : 1;
+  }
+  if (!x.pre.length && !y.pre.length) return 0;
+  if (!x.pre.length) return 1;            // 1.0.0 is newer than 1.0.0-rc.1
+  if (!y.pre.length) return -1;
+  for (let i = 0; i < Math.max(x.pre.length, y.pre.length); i++) {
+    const p = x.pre[i], q = y.pre[i];
+    if (p === undefined) return -1;
+    if (q === undefined) return 1;
+    const bothNumeric = /^\d+$/.test(p) && /^\d+$/.test(q);
+    if (bothNumeric) { if (Number(p) !== Number(q)) return Number(p) < Number(q) ? -1 : 1; }
+    else if (p !== q) return p < q ? -1 : 1;
+  }
+  return 0;
+}
+
+/** GETs a JSON document through Chromium's network stack (so it follows the
+ *  system proxy), with a timeout and a size cap. */
+function fetchJson(url) {
+  return new Promise((resolve, reject) => {
+    const req = net.request({ url, method: 'GET' });
+    req.setHeader('Accept', 'application/vnd.github+json');
+    req.setHeader('X-GitHub-Api-Version', '2022-11-28');
+    // GitHub rejects requests without one. It gets the product and its
+    // version, and nothing about the machine or the person running it.
+    req.setHeader('User-Agent', `Markpad/${app.getVersion()}`);
+
+    let done = false;
+    const finish = (err, value) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      err ? reject(err) : resolve(value);
+    };
+    const timer = setTimeout(() => { req.abort(); finish(new Error('timed out')); }, UPDATE_TIMEOUT);
+
+    req.on('response', (res) => {
+      if (res.statusCode !== 200) {
+        req.abort();
+        finish(new Error('HTTP ' + res.statusCode));
+        return;
+      }
+      const chunks = [];
+      let size = 0;
+      res.on('data', (chunk) => {
+        size += chunk.length;
+        if (size > UPDATE_MAX_BYTES) { req.abort(); finish(new Error('response too large')); return; }
+        chunks.push(chunk);
+      });
+      res.on('error', (err) => finish(err));
+      res.on('end', () => {
+        try { finish(null, JSON.parse(Buffer.concat(chunks).toString('utf8'))); }
+        catch (err) { finish(err); }
+      });
+    });
+    req.on('error', (err) => finish(err));
+    req.end();
+  });
+}
+
+async function checkForUpdate() {
+  if (updateChecked) return;
+  updateChecked = true;
+  if (process.env.MARKPAD_NO_UPDATE_CHECK) return;
+
+  const slug = repoSlug();
+  if (!slug) return;
+
+  try {
+    // `releases/latest` already skips drafts and pre-releases.
+    const release = await fetchJson(`https://api.github.com/repos/${slug}/releases/latest`);
+    const tag = release && typeof release.tag_name === 'string' ? release.tag_name : '';
+    if (compareVersions(tag, app.getVersion()) <= 0) return;
+
+    // The URL is handed to the renderer, which asks the shell to open it, so
+    // only take it when GitHub really did send a GitHub page.
+    const page = typeof release.html_url === 'string' &&
+      release.html_url.startsWith(`https://github.com/${slug}/`)
+      ? release.html_url
+      : `https://github.com/${slug}/releases/latest`;
+
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.send('update-available', {
+        version: tag.replace(/^v/, ''),
+        url: page
+      });
+    }
+  } catch (err) {
+    console.log('update check skipped:', err.message);
+  }
+}
 
 // macOS delivers file-association / "Open With" targets through this event,
 // which can fire before the app is ready — hence the pending queue.

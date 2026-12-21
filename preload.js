@@ -26,6 +26,8 @@ contextBridge.exposeInMainWorld('api', {
 
   onMenu: (callback) => ipcRenderer.on('menu', (_e, action) => callback(action)),
   onOpenPath: (callback) => ipcRenderer.on('open-path', (_e, filePath) => callback(filePath)),
+  onUpdateAvailable: (callback) =>
+    ipcRenderer.on('update-available', (_e, info) => callback(info)),
 
   renderMarkdown: (md) => marked.parse(md ?? '')
 });

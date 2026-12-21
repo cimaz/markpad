@@ -100,6 +100,23 @@ always produces the same map.
 Toggle with the button in the top-right or `Cmd/Ctrl+T`. The choice is remembered and
 applies to the graph too.
 
+### 🔔 Update check
+
+Once per launch — two seconds after the window is up — Markpad asks GitHub whether the
+repository has a newer release than the version you are running. If it does, a pill
+appears in the status bar; clicking it opens the release page in your browser, and the
+`×` dismisses it for the rest of the session.
+
+It is one `GET` to `api.github.com/repos/<owner>/<repo>/releases/latest`, carrying only
+`Markpad/<version>` as the user agent. Nothing is downloaded or installed, nothing is
+sent about you or your notes, and nothing is checked again until the next launch. Every
+failure is silent: offline, behind a proxy, rate-limited or no releases yet all simply
+mean no pill. The repository it asks about comes from `repository.url` in
+`package.json`, so a fork checks its own releases.
+
+To turn it off, start the app with `MARKPAD_NO_UPDATE_CHECK=1` set — no request is made
+at all.
+
 ### Smaller things
 
 - **Session restore** — reopens the last folder, file, theme, view, sidebar tab
