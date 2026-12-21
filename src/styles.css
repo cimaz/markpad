@@ -409,7 +409,8 @@ body.graph-mode #btn-save { display: none; }
   min-width: 0;
   min-height: 0;
   overflow: hidden;
-  background: var(--graph-bg);
+  /* The map is a window on deep space in either theme. */
+  background: #02030a;
 }
 #graph-canvas {
   display: block;
@@ -426,11 +427,12 @@ body.graph-mode #btn-save { display: none; }
   gap: 10px;
   padding: 32px;
   text-align: center;
-  color: var(--text-muted);
+  color: rgba(197, 209, 240, 0.72);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
   pointer-events: none;
 }
 .graph-empty[hidden] { display: none; }
-.graph-empty strong { color: var(--text); font-size: 15px; }
+.graph-empty strong { color: #eef2ff; font-size: 15px; }
 
 /* ==================================================== Markdown body === */
 .markdown-body { color: var(--text); line-height: 1.65; word-wrap: break-word; }

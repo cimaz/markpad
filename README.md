@@ -231,12 +231,13 @@ npm run cask:sha                       # writes version + SHA-256 into Casks/mar
 
 | File | Role |
 | --- | --- |
-| [`main.js`](main.js) | Electron main process — window, native menu, filesystem IPC, link parsing (`graph:build`) |
+| [`main.js`](main.js) | Electron main process — window, native menu, filesystem IPC, link parsing (`graph:build`), update check |
 | [`preload.js`](preload.js) | Safe bridge (`contextBridge`) + Markdown rendering with `marked` |
 | [`src/index.html`](src/index.html) | UI structure |
 | [`src/styles.css`](src/styles.css) | Themes (CSS variables) + preview & graph styles |
 | [`src/renderer.js`](src/renderer.js) | UI logic — file tree, editor, toolbar, preview, splitter, graph wiring |
 | [`src/graph.js`](src/graph.js) | Force-directed link graph on a canvas, no dependencies |
+| [`src/assets/space.jpg`](src/assets/space.jpg) | Panoramic starfield used as the backdrop of the galaxy map |
 | [`scripts/vendor.js`](scripts/vendor.js) | `postinstall` — copies DOMPurify into `src/vendor/` |
 | [`scripts/make-icon.js`](scripts/make-icon.js) | `npm run icon` — renders `build/icon.svg` to PNGs with Electron |
 | [`scripts/after-pack.js`](scripts/after-pack.js) | electron-builder hook — ad-hoc signs the macOS app |
