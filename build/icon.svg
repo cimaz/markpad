@@ -1,31 +1,69 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <title>Markpad</title>
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%"   stop-color="#5C97FF"/>
-      <stop offset="55%"  stop-color="#3563E9"/>
-      <stop offset="100%" stop-color="#2038AE"/>
+    <!-- tile body: graphite ink, lit from the top-left -->
+    <linearGradient id="tile" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0%"   stop-color="#2B3344"/>
+      <stop offset="55%"  stop-color="#171C27"/>
+      <stop offset="100%" stop-color="#0B0E15"/>
     </linearGradient>
-    <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%"   stop-color="#ffffff" stop-opacity="0.24"/>
-      <stop offset="55%"  stop-color="#ffffff" stop-opacity="0.05"/>
+    <!-- soft bloom in the upper-left corner -->
+    <radialGradient id="bloom" cx="0.24" cy="0.14" r="0.80">
+      <stop offset="0%"   stop-color="#ffffff" stop-opacity="0.16"/>
       <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <!-- hairline that catches the light along the top rim -->
+    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%"   stop-color="#ffffff" stop-opacity="0.20"/>
+      <stop offset="45%"  stop-color="#ffffff" stop-opacity="0.04"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.02"/>
     </linearGradient>
-    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
-      <feDropShadow dx="0" dy="16" stdDeviation="20" flood-color="#0d1533" flood-opacity="0.30"/>
-    </filter>
+    <!-- the active note -->
+    <linearGradient id="hub" x1="0" y1="0" x2="0.3" y2="1">
+      <stop offset="0%"   stop-color="#6FA6FF"/>
+      <stop offset="100%" stop-color="#2F6FEB"/>
+    </linearGradient>
+    <radialGradient id="hubGlow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0%"   stop-color="#4F8CFF" stop-opacity="0.30"/>
+      <stop offset="60%"  stop-color="#4F8CFF" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#4F8CFF" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="tileClip">
+      <rect x="64" y="64" width="896" height="896" rx="208"/>
+    </clipPath>
   </defs>
 
-  <!-- rounded app tile -->
-  <g filter="url(#soft)">
-    <rect x="72" y="72" width="880" height="880" rx="198" fill="url(#bg)"/>
-    <rect x="72" y="72" width="880" height="880" rx="198" fill="url(#sheen)"/>
-    <rect x="73.5" y="73.5" width="877" height="877" rx="196.5"
-          fill="none" stroke="#ffffff" stroke-opacity="0.30" stroke-width="3"/>
+  <!-- squircle tile -->
+  <g clip-path="url(#tileClip)">
+    <rect x="64" y="64" width="896" height="896" fill="url(#tile)"/>
+    <rect x="64" y="64" width="896" height="896" fill="url(#bloom)"/>
   </g>
+  <rect x="68" y="68" width="888" height="888" rx="204"
+        fill="none" stroke="url(#rim)" stroke-width="8"/>
 
-  <!-- markdown mark: M + down arrow, centred on the tile -->
-  <g fill="#ffffff" transform="translate(-36,-24)">
-    <path d="M232 372 h92 l104 132 104 -132 h92 v300 h-92 V508 l-104 130 -104 -130 v164 h-92 Z"/>
-    <path d="M702 372 h88 v164 h74 L746 700 628 536 h74 Z"/>
+  <!-- link map: notes and the links between them -->
+  <g transform="translate(-24,0)">
+    <g fill="none" stroke="#F2F5FA" stroke-width="34" stroke-linecap="round">
+      <g stroke-opacity="0.42">
+        <path d="M452 470 L 700 300"/>
+        <path d="M452 470 L 752 612"/>
+        <path d="M452 470 L 300 300"/>
+        <path d="M452 470 L 372 730"/>
+      </g>
+      <g stroke-opacity="0.26">
+        <path d="M700 300 L 752 612"/>
+        <path d="M372 730 L 752 612"/>
+      </g>
+    </g>
+
+    <g fill="#F2F5FA">
+      <circle cx="700" cy="300" r="64"/>
+      <circle cx="752" cy="612" r="74"/>
+      <circle cx="300" cy="300" r="54"/>
+      <circle cx="372" cy="730" r="60"/>
+    </g>
+
+    <circle cx="452" cy="470" r="230" fill="url(#hubGlow)"/>
+    <circle cx="452" cy="470" r="104" fill="url(#hub)"/>
   </g>
 </svg>
